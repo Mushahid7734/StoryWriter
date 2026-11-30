@@ -15900,6 +15900,10 @@
         if (b) b.click();
       };
       try { swUpdateLandingVisibility(0); swRefreshHomePen(); } catch (e) {}
+      // Empty library: still wire landing buttons, dashboard tabs and Premium panel (previously skipped by the early return)
+      try { wireDashTabs(); } catch (e) { console.warn(e); }
+      try { if (typeof wireGoogleDrive === 'function') wireGoogleDrive(); } catch (e) {}
+      try { if (typeof swWireProButtons === 'function') swWireProButtons(); } catch (e) {}
       return;
     }
     try {
@@ -20388,6 +20392,10 @@
     var n = projectCount == null ? 0 : (+projectCount || 0);
     // Empty library → show welcome landing (first in HTML source for crawlers + first-time users).
     var show = n < 1;
+    // Once the user has dismissed the landing (Enter library / sample / create), never re-cover the app with it
+    try {
+      if (window.__swLandingDismissed || localStorage.getItem('sw-landing-dismissed') === '1') show = false;
+    } catch (e) { if (window.__swLandingDismissed) show = false; }
     try {
       if (localStorage.getItem('sw-force-landing') === '1') show = true;
     } catch (e) {}
@@ -20420,6 +20428,7 @@
   }
 
   function swDismissLanding() {
+    window.__swLandingDismissed = true;
     try {
       localStorage.setItem('sw-landing-dismissed', '1');
       localStorage.removeItem('sw-force-landing');
